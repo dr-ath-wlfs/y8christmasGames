@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>North Pole Systems: Y8 revision</title>
+<style>
+:root{--bg:#0b1020;--panel:#141a2e;--line:#2a3350;--fg:#f2efe6;--dim:#9aa3bf;--green:#4cc96a;--amber:#f2c14e;--red:#ff5c5c;--blue:#7cc4ff;--purple:#bc8cff;--font:"IBM Plex Mono","Cascadia Mono",Consolas,"Courier New",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 20% 0%,#1a2448 0,#0b1020 45%),var(--bg);min-height:100vh;color:var(--fg);font-family:var(--font);font-size:20px}
+header{position:relative;display:flex;align-items:center;gap:18px;padding:12px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:20px;margin:0;font-weight:600;letter-spacing:.5px}
+header .motto{color:var(--dim);font-size:14px;margin-left:auto}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px 24px;border-bottom:1px solid var(--line)}
+nav button{font:inherit;font-size:16px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px 14px;cursor:pointer}
+nav button.on{border-color:var(--blue);color:var(--blue)}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:24px;margin-bottom:18px}
+.big{font-size:40px;line-height:1.25}
+.huge{font-size:64px;line-height:1.1;font-weight:700}
+.dim{color:var(--dim)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+button.act{font:inherit;font-size:20px;background:#1f2430;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:12px 20px;cursor:pointer}
+button.act:hover{border-color:var(--blue)}
+button.act.go{border-color:var(--green);color:var(--green)}
+button.act.warn{border-color:var(--amber);color:var(--amber)}
+input.ans{font:inherit;font-size:28px;background:#0b0d11;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px 14px;text-transform:uppercase;letter-spacing:4px;width:420px}
+.hide{display:none}
+/* wordle */
+.grid{display:grid;gap:8px;justify-content:start;margin:18px 0}
+.tile{width:70px;height:70px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;text-transform:uppercase;border-radius:6px}
+.tile.g{background:var(--green);border-color:var(--green);color:#06130a}
+.tile.a{background:var(--amber);border-color:var(--amber);color:#1a1200}
+.tile.x{background:#2a2f3a;border-color:#2a2f3a;color:var(--dim)}
+.keys{display:flex;flex-wrap:wrap;gap:6px;max-width:900px;margin-top:10px}
+.key{padding:8px 10px;border:1px solid var(--line);border-radius:5px;font-size:16px;min-width:34px;text-align:center}
+.key.g{background:var(--green);color:#06130a;border-color:var(--green)}.key.a{background:var(--amber);color:#1a1200;border-color:var(--amber)}.key.x{background:#2a2f3a;color:var(--dim);border-color:#2a2f3a}
+/* connections */
+.cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.ctile{background:#1f2430;border:2px solid var(--line);border-radius:8px;padding:22px 10px;text-align:center;font-size:24px;cursor:pointer;user-select:none;min-height:90px;display:flex;align-items:center;justify-content:center}
+.ctile.sel{border-color:var(--blue);background:#1b2a44}
+.cdone{grid-column:1/-1;border-radius:8px;padding:16px;font-size:22px;color:#06130a}
+.c0{background:#e9c46a}.c1{background:#90be6d}.c2{background:#8ecae6}.c3{background:#cdb4db}
+/* binary */
+.bits{display:flex;gap:10px;margin:12px 0}
+.bit{width:84px;text-align:center}
+.bit .h{font-size:20px;color:var(--dim)}
+.bit .v{font-size:56px;font-weight:700;border:2px solid var(--line);border-radius:8px;height:84px;display:flex;align-items:center;justify-content:center}
+/* reveal */
+.reveal{border-left:6px solid var(--green);background:#122017;padding:14px 18px;border-radius:6px;font-size:28px;margin-top:14px}
+.msg{background:#0b0d11;border:1px solid var(--line);border-radius:8px;padding:18px 22px;font-size:26px;line-height:1.4;white-space:pre-wrap}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+.opt{background:#1f2430;border:2px solid var(--line);border-radius:8px;padding:16px 20px;font-size:26px}
+.opt.right{border-color:var(--green);background:#122017}
+.count{color:var(--dim);font-size:16px}
+.layout{display:grid;grid-template-columns:1fr 300px;gap:18px;max-width:1500px;margin:0 auto;padding:24px}
+aside .card{padding:16px}
+.who{font-size:34px;font-weight:700;color:var(--blue);min-height:44px}
+.plist{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:10px;font-size:14px}
+.plist span{padding:3px 6px;border-radius:4px;background:#0b0d11;border:1px solid var(--line);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plist span.used{color:var(--dim);border-style:dashed}
+.plist span.abs{text-decoration:line-through;opacity:.5}
+.rank{margin-top:10px;font-size:15px;line-height:1.5}
+canvas#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.layout,header,nav,footer{position:relative;z-index:1}
+header h1::before{content:'🎄 '}
+.tile.g{background:var(--green)}
+.ctile{background:#1b2340}
+footer{color:var(--dim);font-size:13px;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas><header><h1>North Pole Systems: the Y8 revision board</h1><span class="motto">Sapere Aude</span></header>
+<nav>
+<button data-m="home" class="on">Start</button>
+<button data-m="wordle">1 Elf Wordle</button>
+<button data-m="conn">2 Sort the sacks</button>
+<button data-m="binary">3 Sleigh binary</button>
+<button data-m="scam">4 Naughty or nice</button>
+<button data-m="odd">5 Wrong present</button>
+<button data-m="def">6 Cracker clue</button>
+</nav>
+<div class="layout"><main id="main" style="padding:0"></main><aside id="side"></aside></div>
+<footer>Mini whiteboards up for every answer. Dr Athinaiou types the class answer.</footer>
+<script>
+const $=s=>document.querySelector(s);const main=$("#main");
+let mode="home";
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));render()});
+
+/* ---------- 1 WORDLE ---------- */
+const WORDS=[
+ ["VIRUS","Malware that hides inside another file and spreads when that file is shared."],
+ ["WORM","Malware that copies itself across a network with no help from anyone."],
+ ["TROJAN","Malware that looks like a useful program but opens a back door."],
+ ["BINARY","The number system computers use: only 1 and 0."],
+ ["PIXEL","The smallest element of an image."],
+ ["BYTE","Eight bits."],
+ ["NIBBLE","Four bits."],
+ ["ASCII","A character set of 128 characters, 7 bits each."],
+ ["UNICODE","The character set big enough for every language and emoji."],
+ ["LOSSY","Compression that removes data for good."],
+ ["PHISHING","A fake message with a link that asks for your details."],
+ ["BLAGGING","Pretending to be someone else to get information."],
+ ["BAITING","A USB stick left lying around, loaded with malware."],
+ ["SPYWARE","Malware that logs what you type and sends it to a criminal."],
+ ["ADWARE","Malware that floods you with adverts."],
+ ["FIREWALL","Checks traffic in and out and blocks what is not allowed."],
+ ["PATCH","An update that closes a hole malware uses."],
+ ["COOKIE","A small file a website stores to remember you: part of your passive footprint."],
+ ["SAMPLE","One measurement of a sound wave, stored as binary."],
+ ["OVERFLOW","The error when a binary answer needs a ninth bit."],
+ ["HEX","Base 16: 0 to 9 then A to F."],
+ ["CARRY","What you do with the 1 when 1 + 1 = 10."],
+ ["PASSPHRASE","Three or four random words with symbols between: the strongest password."]
+];
+let w={i:0,guesses:[],clue:false};
+function wordle(){
+ const [word,clue]=WORDS[w.i];const L=word.length;
+ let h=`<div class="card"><div class="row"><span class="big">🧝 Elf Wordle ${w.i+1} of ${WORDS.length}</span><span class="dim">${L} letters. Boards: write a ${L}-letter computing word. Cold call one board, type it, Enter.</span></div>`;
+ h+=`<div class="grid" style="grid-template-columns:repeat(${L},70px)">`;
+ const rows=6;
+ for(let r=0;r<rows;r++){const g=w.guesses[r];for(let c=0;c<L;c++){let cls="tile",ch="";if(g){ch=g[c];cls+=" "+score(g,word)[c]}h+=`<div class="${cls}">${ch}</div>`}}
+ h+=`</div>`;
+ const won=w.guesses.length&&w.guesses[w.guesses.length-1]===word;
+ if(won||w.guesses.length>=rows){h+=`<div class="reveal">${won?"🎄 Ho ho ho! ":"❄️ Frozen out. "}${word}: ${clue}</div>`}
+ else{h+=`<div class="row"><input class="ans" id="win" maxlength="${L}" autocomplete="off"><button class="act go" onclick="wGuess()">Enter</button><button class="act warn" onclick="w.clue=true;render()">Clue</button></div>`;if(w.clue)h+=`<div class="reveal" style="border-color:var(--amber);background:#1f1a0b">Clue: ${clue}</div>`}
+ h+=`<div class="keys">`+"QWERTYUIOPASDFGHJKLZXCVBNM".split("").map(k=>`<span class="key ${keyState(k,word)}">${k}</span>`).join("")+`</div>`;
+ h+=`<div class="row" style="margin-top:16px"><button class="act" onclick="w={i:(w.i+WORDS.length-1)%WORDS.length,guesses:[],clue:false};render()">Previous word</button><button class="act" onclick="w={i:(w.i+1)%WORDS.length,guesses:[],clue:false};render()">Next word</button></div></div>`;
+ main.innerHTML=h;const inp=$("#win");if(inp){inp.focus();inp.onkeydown=e=>{if(e.key==="Enter")wGuess()}}
+}
+function score(g,word){const res=Array(word.length).fill("x");const left=[];for(let i=0;i<word.length;i++){if(g[i]===word[i])res[i]="g";else left.push(word[i])}for(let i=0;i<word.length;i++){if(res[i]==="g")continue;const k=left.indexOf(g[i]);if(k>=0){res[i]="a";left.splice(k,1)}}return res}
+function keyState(k,word){let s="";for(const g of w.guesses){const sc=score(g,word);for(let i=0;i<g.length;i++)if(g[i]===k){if(sc[i]==="g")return"g";if(sc[i]==="a")s="a";else if(!s)s="x"}}return s}
+function wGuess(){const v=($("#win").value||"").toUpperCase().replace(/[^A-Z]/g,"");const word=WORDS[w.i][0];if(v.length!==word.length)return;w.guesses.push(v);w.clue=false;render()}
+
+/* ---------- 2 CONNECTIONS ---------- */
+const CONN=[
+ {groups:[["Virus","Worm","Trojan","Ransomware"],["Phishing","Blagging","Shouldering","Baiting"],["Bit","Nibble","Byte","Kilobyte"],["Pixel","Sample","Colour depth","Resolution"]],names:["Types of malware","Social engineering","Units of data","Images and sound"]},
+ {groups:[["Anti-virus","Firewall","Updates","Backups"],["Address","School name","Date of birth","Password"],["Long","Mixed characters","Unique per site","No personal words"],["0","1","Carry","Overflow"]],names:["Stopping malware","Never post these","Strong password rules","Binary addition"]},
+ {groups:[["Location","Cookies","Search history","Sites visited"],["Posts","Likes","Shares","Sign-ups"],["128","64","32","16"],["ASCII","Unicode","Character set","Code"]],names:["Passive footprint","Active footprint","Binary headings","Characters"]}
+];
+let c={i:0,sel:[],done:[]};
+function conn(){
+ const p=CONN[c.i];const all=p.groups.flat();
+ if(!c.order){c.order=all.slice().sort(()=>Math.random()-.5)}
+ let h=`<div class="card"><div class="row"><span class="big">🎁 Sort the sacks ${c.i+1} of ${CONN.length}</span><span class="dim">Sixteen words, four groups of four. Boards: write four that go together and the group's name. Cold call, tap the four, Submit.</span></div><div class="cgrid">`;
+ for(const gi of c.done){h+=`<div class="cdone c${gi}"><b>${p.names[gi]}</b>: ${p.groups[gi].join(", ")}</div>`}
+ for(const t of c.order){const gi=p.groups.findIndex(g=>g.includes(t));if(c.done.includes(gi))continue;h+=`<div class="ctile ${c.sel.includes(t)?"sel":""}" onclick="cSel('${t.replace(/'/g,"\\'")}')">${t}</div>`}
+ if(c.done.length===4)h+=`<div class="reveal" style="grid-column:1/-1">🎁 All four sacks packed. The sleigh can leave.</div>`;
+ h+=`</div><div class="row"><button class="act go" onclick="cSubmit()">Submit four</button><button class="act" onclick="c.sel=[];render()">Clear</button><span id="cmsg" class="dim"></span><span style="flex:1"></span><button class="act" onclick="c={i:(c.i+1)%CONN.length,sel:[],done:[]};render()">Next set</button></div></div>`;
+ main.innerHTML=h;
+}
+function cSel(t){if(c.sel.includes(t))c.sel=c.sel.filter(x=>x!==t);else if(c.sel.length<4)c.sel.push(t);render()}
+function cSubmit(){if(c.sel.length!==4)return;const p=CONN[c.i];const gi=p.groups.findIndex(g=>c.sel.every(t=>g.includes(t)));if(gi>=0){c.done.push(gi);c.sel=[];render()}else{const best=Math.max(...p.groups.map(g=>c.sel.filter(t=>g.includes(t)).length));render();$("#cmsg").textContent=best===3?"Three of those belong together. One is wrong.":"Not a group. Boards again."}}
+
+/* ---------- 3 BINARY FLASH ---------- */
+const BIN=[["Convert to denary",37],["Convert to denary",90],["Convert to denary",129],["Convert to denary",255],["Write in 8-bit binary",13],["Write in 8-bit binary",46],["Write in 8-bit binary",100],["Write in 8-bit binary",200],["Add",[45,30]],["Add",[101,57]],["Add",[200,100]],["Shift left by 1 (double)",12],["Shift right by 1 (halve)",88],["Write in hex",190],["Write in hex",47],["Write hex 3C in binary",60]];
+let b={i:0,show:false};
+const b8=n=>n.toString(2).padStart(8,"0");
+function binary(){
+ const [task,v]=BIN[b.i];let q="",a="";const H=[128,64,32,16,8,4,2,1];
+ const tiles=bits=>`<div class="bits">${H.map((hh,i)=>`<div class="bit"><div class="h">${hh}</div><div class="v">${bits?bits[i]:""}</div></div>`).join("")}</div>`;
+ if(task==="Convert to denary"){q=tiles(b8(v));a=`${H.filter((hh,i)=>b8(v)[i]==="1").join(" + ")} = ${v}`}
+ else if(task==="Write in 8-bit binary"){q=`<div class="huge">${v}</div>`+tiles();a=`${b8(v)}`+tiles(b8(v))}
+ else if(task==="Add"){const s=v[0]+v[1];q=`<div class="big" style="font-family:inherit">&nbsp;&nbsp;${b8(v[0])}<br>+ ${b8(v[1])}</div>`;a=s>255?`Needs a ninth bit: ${v[0]} + ${v[1]} = ${s}, over 255. Overflow error.`:`${b8(s)}  (${v[0]} + ${v[1]} = ${s})`}
+ else if(task.startsWith("Shift left")){q=tiles(b8(v));a=`${b8(v*2)} = ${v*2}`+tiles(b8(v*2))}
+ else if(task.startsWith("Shift right")){q=tiles(b8(v));a=`${b8(v>>1)} = ${v>>1}`+tiles(b8(v>>1))}
+ else if(task==="Write in hex"){q=tiles(b8(v));const s=b8(v);a=`${s.slice(0,4)} | ${s.slice(4)} = ${parseInt(s.slice(0,4),2).toString(16).toUpperCase()}${parseInt(s.slice(4),2).toString(16).toUpperCase()}`}
+ else{q=`<div class="huge">3C</div>`;a=`3 = 0011, C = 1100, so 00111100`+tiles(b8(v))}
+ let h=`<div class="card"><div class="row"><span class="big">🛷 ${task}</span><span class="dim">Sleigh computer, ${b.i+1} of ${BIN.length}. Boards. 3, 2, 1, SHOW ME. Then Reveal.</span></div>${q}`;
+ if(b.show)h+=`<div class="reveal">${a}</div>`;
+ h+=`<div class="row" style="margin-top:16px"><button class="act go" onclick="b.show=true;render()">Reveal</button><span style="flex:1"></span><button class="act" onclick="b={i:(b.i+BIN.length-1)%BIN.length,show:false};render()">Previous</button><button class="act" onclick="b={i:(b.i+1)%BIN.length,show:false};render()">Next</button></div></div>`;
+ main.innerHTML=h;
+}
+
+/* ---------- 4 REAL OR SCAM ---------- */
+const SCAM=[
+ ["From: parcels@royal-mai1-delivery.net\nYour parcel is held. Pay the £1.99 fee within 1 hour or it is returned. Click here.","scam","Sender is not Royal Mail (a 1 for an l); urgency; payment through a link."],
+ ["From: library@wlfs.org\nReminder: the library closes at 3pm on the last day of term. Please return books before then.","real","Real school address; no link; nothing asked for; nothing urgent."],
+ ["Game chat: Hi, I work for Fortnite. Give me your login and I will gift you the new skin.","scam","Blagging: nobody who works for a company asks for your login."],
+ ["Text from an unknown number: Hi it's Dad, new phone, what's the Netflix password? x","scam","Blagging: a new number with a story asking for a password. Ring Dad's real number."],
+ ["From: no-reply@amazon.co.uk\nYour order of 1 item has been dispatched and will arrive before Christmas. Track your parcel in the app.","real","Real domain; no request for details; check in the app, not through a link."],
+ ["From: santa@north-pole-gifts.xyz\nCongratulations! You have won the Christmas giveaway. Enter your card details to pay £1 postage.","scam","A prize you never entered; a strange domain; asks for card details."],
+ ["From: security@paypa1.com\nUnusual sign-in detected. Verify your account now or it will be locked in 24 hours.","scam","paypa1 with a 1; threat and deadline; verify through a link."],
+ ["Pop-up: Your computer has 37 viruses! Call 0800 now and let our technician connect.","scam","Fear, a phone number and remote access: a tech support scam."],
+ ["Someone behind you in the queue watches you type your PIN.","scam","Shouldering. Cover the keypad."]
+];
+let s={i:0,show:false};
+function scam(){
+ const [m,ans,why]=SCAM[s.i];
+ let h=`<div class="card"><div class="row"><span class="big">🎅 Naughty or nice? Real or scam</span><span class="dim">${s.i+1} of ${SCAM.length}. Boards: R or S and one reason. 3, 2, 1, SHOW ME.</span></div><div class="msg">${m}</div><div class="opts"><div class="opt ${s.show&&ans==="real"?"right":""}">REAL</div><div class="opt ${s.show&&ans==="scam"?"right":""}">SCAM</div></div>`;
+ if(s.show)h+=`<div class="reveal">${why}</div>`;
+ h+=`<div class="row" style="margin-top:16px"><button class="act go" onclick="s.show=true;render()">Reveal</button><span style="flex:1"></span><button class="act" onclick="s={i:(s.i+SCAM.length-1)%SCAM.length,show:false};render()">Previous</button><button class="act" onclick="s={i:(s.i+1)%SCAM.length,show:false};render()">Next</button></div></div>`;
+ main.innerHTML=h;
+}
+
+/* ---------- 5 ODD ONE OUT ---------- */
+const ODD=[
+ [["Virus","Worm","Firewall","Trojan"],2,"Firewall stops malware; the others are malware."],
+ [["Phishing","Ransomware","Blagging","Shouldering"],1,"Ransomware is malware; the others trick people (social engineering)."],
+ [["Bit","Byte","Pixel","Nibble"],2,"Pixel is part of an image; the others are units of data."],
+ [["liverpool1","Tinsel-Orbit-Kettle-7","password","123456"],1,"The passphrase is strong; the others are cracked in seconds."],
+ [["Christmas playlist","Tree photo","Workshop Python program","Elf dance video"],2,"A program must be compressed losslessly; the others can be lossy."],
+ [["Location","Cookies","A post you wrote","Search history"],2,"A post is active footprint; the others are passive."],
+ [["00000011","3","11","C"],3,"C is hex for 12; the others are the number three."],
+ [["ASCII","Unicode","Sample rate","Character set"],2,"Sample rate is sound; the others are about characters."]
+];
+let o={i:0,show:false};
+function odd(){
+ const [items,k,why]=ODD[o.i];
+ let h=`<div class="card"><div class="row"><span class="big">🎁 The wrong present: odd one out</span><span class="dim">${o.i+1} of ${ODD.length}. Boards: A, B, C or D and why. 3, 2, 1, SHOW ME.</span></div><div class="opts">${items.map((t,i)=>`<div class="opt ${o.show&&i===k?"right":""}"><span class="dim">${"ABCD"[i]}</span>&nbsp;&nbsp;${t}</div>`).join("")}</div>`;
+ if(o.show)h+=`<div class="reveal">${why}</div>`;
+ h+=`<div class="row" style="margin-top:16px"><button class="act go" onclick="o.show=true;render()">Reveal</button><span style="flex:1"></span><button class="act" onclick="o={i:(o.i+ODD.length-1)%ODD.length,show:false};render()">Previous</button><button class="act" onclick="o={i:(o.i+1)%ODD.length,show:false};render()">Next</button></div></div>`;
+ main.innerHTML=h;
+}
+
+/* ---------- 6 SAY THE WORD ---------- */
+let d={i:0,show:false,order:null};
+function def(){
+ if(!d.order)d.order=WORDS.map((_,i)=>i).sort(()=>Math.random()-.5);
+ const [word,clue]=WORDS[d.order[d.i]];
+ let h=`<div class="card"><div class="row"><span class="big">🎉 Cracker clue: say the word</span><span class="dim">${d.i+1} of ${WORDS.length}. Definition up, boards: the word. Then Reveal.</span></div><div class="msg">${clue}</div>`;
+ if(d.show)h+=`<div class="reveal">${word}</div>`;
+ h+=`<div class="row" style="margin-top:16px"><button class="act go" onclick="d.show=true;render()">Reveal</button><span style="flex:1"></span><button class="act" onclick="d.i=(d.i+WORDS.length-1)%WORDS.length;d.show=false;render()">Previous</button><button class="act" onclick="d.i=(d.i+1)%WORDS.length;d.show=false;render()">Next</button></div></div>`;
+ main.innerHTML=h;
+}
+
+function home(){
+ main.innerHTML=`<div class="card"><div class="big">🎄 North Pole Systems: the elves' revision board</div><p class="dim" style="font-size:20px">Everything since September: online safety, malware, social engineering, passwords, binary, data.</p>
+ <p>Santa's IT department is checking its elves before the big night. Six rounds. Every answer goes on your mini whiteboard first. Dr Athinaiou picks a board and types it in.</p>
+ <ol style="font-size:22px;line-height:1.8">
+ <li><b>Word of the day</b>: a computing word, letter by letter, like Wordle.</li>
+ <li><b>Four groups</b>: sixteen words, find the four groups of four.</li>
+ <li><b>Binary flash</b>: convert, add, shift, hex.</li>
+ <li><b>Real or scam</b>: R or S and a reason.</li>
+ <li><b>Odd one out</b>: which does not belong, and why.</li>
+ <li><b>Say the word</b>: the definition is up, you write the term.</li>
+ </ol></div>`;
+}
+/* ---------- cold call ---------- */
+const NAMES=['Ethiopia', 'Bassam', 'Blanka', 'Humphrey', 'Tom', 'Tim', 'Eleora', 'Amelie', 'Kebron', 'Sariah', 'Indi', 'Constantinos', 'Kasper', 'Kartal', 'Liliana', 'Ira', 'Penelope', 'Karolina', 'Pico', 'Khulan', 'Rapha', 'Amia', 'Asia'];
+let cc={used:[],abs:[],cur:null,ticks:{},show:false};
+function pick(){let pool=NAMES.filter(n=>!cc.used.includes(n)&&!cc.abs.includes(n));if(!pool.length){cc.used=[];pool=NAMES.filter(n=>!cc.abs.includes(n))}cc.cur=pool[Math.floor(Math.random()*pool.length)];cc.used.push(cc.cur);side()}
+function choose(n){if(cc.abs.includes(n))return;cc.cur=n;if(!cc.used.includes(n))cc.used.push(n);side()}
+function tick(){if(!cc.cur)return;cc.ticks[cc.cur]=(cc.ticks[cc.cur]||0)+1;side()}
+function toggleAbs(n){cc.abs=cc.abs.includes(n)?cc.abs.filter(x=>x!==n):[...cc.abs,n];side()}
+function side(){
+ let h=`<div class="card"><div class="dim" style="font-size:14px">WHICH ELF? (cold call)</div><div class="who">${cc.cur||"&nbsp;"}</div>
+ <div class="row"><button class="act" style="font-size:16px;padding:8px 12px" onclick="pick()">Pick</button><button class="act go" style="font-size:16px;padding:8px 12px" onclick="tick()">Tick</button><button class="act" style="font-size:16px;padding:8px 12px" onclick="cc.used=[];cc.cur=null;side()">Reset</button></div>
+ <div class="dim" style="font-size:13px;margin-top:8px">Tap a name to choose. Right-click a name to mark absent. ${cc.used.filter(n=>!cc.abs.includes(n)).length} of ${NAMES.length-cc.abs.length} called this round.</div>
+ <div class="plist">${NAMES.map(n=>`<span class="${cc.used.includes(n)?"used":""} ${cc.abs.includes(n)?"abs":""}" onclick="choose('${n}')" oncontextmenu="event.preventDefault();toggleAbs('${n}')">${n}${cc.ticks[n]?" ✓"+(cc.ticks[n]>1?cc.ticks[n]:""):""}</span>`).join("")}</div>
+ <div class="row" style="margin-top:10px"><button class="act" style="font-size:14px;padding:6px 10px" onclick="cc.show=!cc.show;side()">${cc.show?"Hide":"Show"} ticks table</button></div>`;
+ if(cc.show){const r=Object.entries(cc.ticks).sort((a,b)=>b[1]-a[1]);h+=`<div class="rank">${r.length?r.map(([n,t])=>`${n}: ${"✓".repeat(t)}`).join("<br>"):"No ticks yet."}</div>`}
+ h+=`</div>`;$("#side").innerHTML=h;
+}
+side();
+function render(){({home,wordle,conn,binary,scam,odd,def})[mode]()}
+render();
+(()=>{const cv=document.getElementById("snow"),cx=cv.getContext("2d");let W,H,fl=[];function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}rs();addEventListener("resize",rs);
+for(let i=0;i<90;i++)fl.push({x:Math.random()*2000,y:Math.random()*1200,r:1+Math.random()*2.5,s:.3+Math.random()*.8,d:Math.random()*6.28});
+function tick(){cx.clearRect(0,0,W,H);cx.fillStyle="rgba(255,255,255,.75)";for(const f of fl){f.y+=f.s;f.x+=Math.sin(f.d+=.01)*.3;if(f.y>H){f.y=-5;f.x=Math.random()*W}cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.28);cx.fill()}requestAnimationFrame(tick)}tick()})();
+</script>
+</body>
+</html>
